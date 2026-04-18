@@ -4,7 +4,7 @@
 
 1. Discovery endpoint crawls a storage path for image files.
 2. Each image is passed through face detection + embedding extraction.
-3. Every embedding is matched against known identities using Euclidean distance.
+3. Every embedding is matched against known identities using cosine distance.
 4. New face -> new `grab_id`; known face -> existing `grab_id`.
 5. Image-to-many-identity mappings are persisted in relational tables.
 6. Selfie authentication matches uploaded face and returns JWT authorizer token.
@@ -44,6 +44,7 @@ This enables many-to-many mapping between images and identities, while preservin
 ## Matching Strategy
 
 - Face embeddings are generated with `insightface`.
-- Matching metric is Euclidean distance.
+- Matching metric is cosine distance over normalized embeddings.
 - Configurable threshold (`FACE_MATCH_THRESHOLD`) controls strictness.
+- Matched identities update their template embedding gradually for better cross-photo consistency.
 - Grab IDs are generated sequentially as `GRAB-000001`, `GRAB-000002`, etc.

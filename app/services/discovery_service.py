@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -111,15 +112,28 @@ class DiscoveryService:
         next_grab_counter: int,
     ) -> tuple[Identity, float | None, bool, int]:
         best_identity: Identity | None = None
+        best_index: int | None = None
+        best_known_embedding: list[float] | None = None
         best_distance = float("inf")
 
-        for identity, known_embedding in identities_cache:
+        for index, (identity, known_embedding) in enumerate(identities_cache):
             current_distance = self.face_engine.distance(detected_face.embedding, known_embedding)
             if current_distance < best_distance:
                 best_distance = current_distance
                 best_identity = identity
+                best_index = index
+                best_known_embedding = known_embedding
 
-        if best_identity is not None and best_distance <= self.match_threshold:
+        if (
+            best_identity is not None
+            and best_index is not None
+            and best_known_embedding is not None
+            and best_distance <= self.match_threshold
+        ):
+            # Keep an adaptive identity template to reduce duplicate IDs across varied images.
+            updated_embedding = self._blend_embeddings(best_known_embedding, detected_face.embedding)
+            best_identity.embedding = updated_embedding
+            identities_cache[best_index] = (best_identity, updated_embedding)
             return best_identity, best_distance, False, next_grab_counter
 
         new_identity = Identity(
@@ -130,3 +144,23 @@ class DiscoveryService:
         self.db.flush()
         identities_cache.append((new_identity, list(detected_face.embedding)))
         return new_identity, None, True, next_grab_counter + 1
+
+    @staticmethod
+    def _blend_embeddings(
+        existing_embedding: list[float],
+        incoming_embedding: list[float],
+        alpha: float = 0.2,
+    ) -> list[float]:
+        existing_vec = np.asarray(existing_embedding, dtype=float)
+        incoming_vec = np.asarray(incoming_embedding, dtype=float)
+
+        if existing_vec.size == 0:
+            return [float(v) for v in incoming_vec.tolist()]
+        if incoming_vec.size == 0 or existing_vec.shape != incoming_vec.shape:
+            return [float(v) for v in existing_vec.tolist()]
+
+        blended = ((1.0 - alpha) * existing_vec) + (alpha * incoming_vec)
+        norm = float(np.linalg.norm(blended))
+        if norm > 0.0:
+            blended = blended / norm
+        return [float(v) for v in blended.tolist()]

@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./grabpic.db"
     storage_root: str = "./data/images"
 
-    face_match_threshold: float = 0.5
+    face_match_threshold: float = 0.65
     face_detection_model: str = "buffalo_l"
 
     jwt_secret: str = "change-me-in-production"

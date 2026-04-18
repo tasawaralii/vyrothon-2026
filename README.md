@@ -108,5 +108,5 @@ pytest -q
 
 - The service stores embeddings in JSON for portability.
 - For production scale, migrate embeddings to a vector extension (for example `pgvector`) and add ANN indexing.
-- `FACE_MATCH_THRESHOLD` controls strictness of identity matching.
+- `FACE_MATCH_THRESHOLD` controls strictness of identity matching (cosine distance). Start around `0.65` for general event photos.
 - `FACE_DETECTION_MODEL` defaults to `buffalo_l` (InsightFace model name).

@@ -52,9 +52,9 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     app.dependency_overrides[get_db] = override_get_db
 
     embeddings = {
-        "runner_a": [0.1, 0.1, 0.1],
-        "runner_b": [0.9, 0.9, 0.9],
-        "unknown": [9.0, 9.0, 9.0],
+        "runner_a": [1.0, 0.0, 0.0],
+        "runner_b": [0.0, 1.0, 0.0],
+        "unknown": [0.0, 0.0, 1.0],
     }
 
     def fake_detect_and_encode_path(self: FaceEngine, image_path: str):

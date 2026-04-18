@@ -64,16 +64,40 @@ class FaceEngine:
             if embedding is None:
                 continue
 
+            normalized_embedding = self.normalize_embedding(embedding)
+
             detected_faces.append(
                 DetectedFace(
                     box=(y1, x2, y2, x1),
-                    embedding=[float(v) for v in np.asarray(embedding, dtype=float).tolist()],
+                    embedding=normalized_embedding,
                 )
             )
         return detected_faces
 
     @staticmethod
+    def normalize_embedding(vector: Sequence[float]) -> list[float]:
+        vec = np.asarray(vector, dtype=float)
+        if vec.size == 0:
+            return []
+
+        magnitude = float(np.linalg.norm(vec))
+        if magnitude == 0.0:
+            return [float(v) for v in vec.tolist()]
+
+        return [float(v) for v in (vec / magnitude).tolist()]
+
+    @staticmethod
     def distance(left: Sequence[float], right: Sequence[float]) -> float:
         left_vec = np.asarray(left, dtype=float)
         right_vec = np.asarray(right, dtype=float)
-        return float(np.linalg.norm(left_vec - right_vec))
+        if left_vec.size == 0 or right_vec.size == 0 or left_vec.shape != right_vec.shape:
+            return float("inf")
+
+        left_norm = float(np.linalg.norm(left_vec))
+        right_norm = float(np.linalg.norm(right_vec))
+        if left_norm == 0.0 or right_norm == 0.0:
+            return float("inf")
+
+        cosine_similarity = float(np.dot(left_vec, right_vec) / (left_norm * right_norm))
+        cosine_similarity = float(np.clip(cosine_similarity, -1.0, 1.0))
+        return 1.0 - cosine_similarity
