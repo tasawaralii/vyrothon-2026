@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "Grabpic API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for Grabpic Intelligent Identity & Retrieval Engine"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/health"
+      }
+    },
+    {
+      "name": "Discovery Crawl",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"storage_path\": \"{{storagePath}}\",\n  \"recursive\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/discovery/crawl"
+      }
+    },
+    {
+      "name": "Selfie Auth",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/v1/auth/selfie"
+      }
+    },
+    {
+      "name": "Get Images By Grab ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/grabs/{{grabId}}/images"
+      }
+    },
+    {
+      "name": "Get My Images",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/me/images"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "storagePath",
+      "value": "./data/images"
+    },
+    {
+      "key": "grabId",
+      "value": "GRAB-000001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
